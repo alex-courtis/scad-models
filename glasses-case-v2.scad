@@ -3,6 +3,10 @@ include <lib/geom.scad>
 include <lib/colours.scad>
 include <lib/joints.scad>
 
+// TODO
+// lid wall is always too long, needs to be reduced by ~2mm
+// change bottom end hole angle to match wide
+
 /* [Show Shell] */
 show_back = true;
 show_front = false;
@@ -87,7 +91,7 @@ stitch_spacing = 4.75; // [0:0.01:10]
 // additional shell inset from edge
 shell_stitch_inset = -0.5; // [-10:0.05:10]
 
-// long sides and wall
+// all stitches except when ends meet
 a_stitch = -45; // [-90:1:90]
 
 // back and front split at end mid
@@ -358,10 +362,13 @@ module mask_stitches_deep(stitch, ext, ax, ay, dy, hinge) {
 }
 
 module mask_stitches_quartercircle(stitch, ax, ay, az, dy, dz, da_start = 0, da_end = 0) {
+  ay_meet = (ay < -45 || ay > 45) ? 90 : 0;
+  az_meet = (az < -45 || az > 45) ? 90 : 0;
   for (a = [-180 + da_start:a_end_quant:-90 - da_end]) {
     rotate(a=a, v=[0, 1, 0]) {
       translate(v=[0, dy, dz])
-        mask_stitch(stitch=stitch, ax=ax, ay=(a == -90 ? 0 : ay), az=(a == -90 ? 0 : -az));
+        // mask_stitch(stitch=stitch, ax=ax, ay=(a == -90 ? 0 : ay), az=(a == -90 ? 0 : -az));
+        mask_stitch(stitch=stitch, ax=ax, ay=(a == -90 ? ay_meet : ay), az=(a == -90 ? az_meet : az));
     }
   }
 }
@@ -913,6 +920,8 @@ module leather_lid_wall(cp) {
 
   t = fold ? t_leather : t_template;
 
+  az_long = fold ? a_stitch : -a_stitch;
+
   module back() {
     tr_back =
       fold ? [0, 0, 0]
@@ -921,8 +930,8 @@ module leather_lid_wall(cp) {
     rotate(a=fold ? 0 : 180, v=[0, 0, 1])
       translate(v=tr_back) {
         difference() {
-          leather_wall_end(ext=ext, cp=cp, ax_long=0, az_long=-a_stitch, line=false);
-          mask_stitches_wide(stitch=stitch_leather, ext=ext, ay=0, az=-a_stitch, dx=ext.x / 2 - stitch_inset_back - hinge_inset_stitches, dz=-ext.z / 2 - t / 2, hinge=true);
+          leather_wall_end(ext=ext, cp=cp, ax_long=0, az_long=az_long, line=false);
+          mask_stitches_wide(stitch=stitch_leather, ext=ext, ay=0, az=a_stitch - 90, dx=ext.x / 2 - stitch_inset_back - hinge_inset_stitches, dz=-ext.z / 2 - t / 2, hinge=true);
 
           // covers hinge chamfer
           cutout = [hinge_inset_dx + t_leather, t_side + t_leather_overhang_wall + chamfer_int, t];
@@ -937,12 +946,12 @@ module leather_lid_wall(cp) {
           cp=cp,
           hinge=true,
           az_wide=a_stitch,
-          az_long=a_stitch,
+          az_long=az_long,
           line=false,
           stitches=false,
         );
 
-        leather_wall_foldover(cp=cp, ext=ext, int=int, hinge=true, t_foldover=0, a_hinge=a_hinge_lid, ay_wide=180, az_wide=-a_stitch, int_extra=0);
+        leather_wall_foldover(cp=cp, ext=ext, int=int, hinge=true, t_foldover=0, a_hinge=a_hinge_lid, ay_wide=180, az_wide=a_stitch - 90, int_extra=0);
       }
   }
 
@@ -954,13 +963,13 @@ module leather_lid_wall(cp) {
     translate(v=tr_front) {
       mirror(v=[0, 0, 1]) {
         difference() {
-          leather_wall_end(ext=ext, cp=cp, ax_long=180, az_long=-a_stitch, line=true);
-          mask_stitches_wide(stitch=stitch_leather, ext=ext, ay=180, az=a_stitch, dx=ext.x / 2 - stitch_inset_front, dz=(-ext.z - t) / 2, hinge=true);
+          leather_wall_end(ext=ext, cp=cp, ax_long=180, az_long=az_long, line=true);
+          mask_stitches_wide(stitch=stitch_leather, ext=ext, ay=180, az=90 - a_stitch, dx=ext.x / 2 - stitch_inset_front, dz=( -ext.z - t) / 2, hinge=true);
         }
-        leather_wall_long(ext=ext, int=int, cp=cp, az_wide=-a_stitch, az_long=-a_stitch, line=false, stitches=true);
+        leather_wall_long(ext=ext, int=int, cp=cp, az_wide=a_stitch - 90, az_long=az_long, line=false, stitches=true);
 
         // approximate extra, a bit long, needs manually marked holes
-        leather_wall_foldover(cp=cp, ext=ext, int=int, hinge=false, t_foldover=0, a_hinge=a_hinge_lid, ay_wide=0, az_wide=a_stitch, int_extra=int.z * PI / 2 - hinge_inset_stitches);
+        leather_wall_foldover(cp=cp, ext=ext, int=int, hinge=false, t_foldover=0, a_hinge=a_hinge_lid, ay_wide=0, az_wide=90 - a_stitch, int_extra=int.z * PI / 2 - hinge_inset_stitches);
       }
     }
   }
@@ -1027,12 +1036,18 @@ module leather_wall_end(ext, cp, ax_long, az_long, line) {
   }
 
   module mask_end_stitches_unfolded() {
-    x0 = -ext.x / 2 - round_nearest(b_end.x, stitch_spacing);
+    a_mid = (az_long < -45 || az_long > 45) ? 90 : 0;
+
+    x_mid = -ext.x / 2 - round_nearest(b_end.x, stitch_spacing);
+
+    x0 = x_mid + stitch_spacing;
     x1 = -ext.x / 2;
 
     for (i = [-1, 1])
-      translate(v=[0, i * ( (ext.y) / 2 - stitch_inset), -ext.z / 2 - t_template / 2])
+      translate(v=[0, i * ( (ext.y) / 2 - stitch_inset), -ext.z / 2 - t_template / 2]) {
         mask_stitches_long(stitch=stitch_leather, ax=ax_long, az=i * az_long, x0=x0, x1=x1);
+        mask_stitches_long(stitch=stitch_leather, ax=ax_long, az=a_mid, x0=x_mid, x1=x_mid);
+      }
 
     if (two_piece_wall)
       mask_stitches_wide(stitch=stitch_leather, ext=ext, ay=180, az=90, dx=-ext.x / 2 - b_end.x + stitch_spacing / 2 + t_leather_overhang_wall, dz=-ext.z / 2 - t_template / 2, hinge=true);
@@ -1251,14 +1266,16 @@ module leather_wall_front(cp) {
   ext = ext_main;
   int = int_main;
 
+  az_long_end = fold ? -a_stitch : a_stitch;
+
   rotate(a=fold ? 0 : 180, v=[0, 0, 1])
     rotate(a=fold ? 180 : 0, v=[1, 0, 0])
       template_joiners(cp=cp, ext)
         translate(v=fold ? [0, 0, 0] : [ext.x / 2 + r_end_quant * PI / 2, 0, 0]) {
-          leather_wall_end(ext=ext, cp=cp, ax_long=180, az_long=a_stitch, line=false);
-          leather_wall_long(ext=ext, int=int, cp=cp, hinge=false, az_wide=a_stitch, az_long=a_stitch, line=true, stitches=true);
+          leather_wall_end(ext=ext, cp=cp, ax_long=180, az_long=az_long_end, line=false);
+          leather_wall_long(ext=ext, int=int, cp=cp, hinge=false, az_wide=90 - a_stitch, az_long=a_stitch, line=true, stitches=true);
 
-          leather_wall_foldover(cp=cp, ext=ext, int=int, hinge=false, t_foldover=t_foldover, a_hinge=a_hinge_main, ay_wide=0, az_wide=-a_stitch, int_extra=0);
+          leather_wall_foldover(cp=cp, ext=ext, int=int, hinge=false, t_foldover=t_foldover, a_hinge=a_hinge_main, ay_wide=0, az_wide=a_stitch - 90, int_extra=0);
         }
 }
 
@@ -1266,12 +1283,14 @@ module leather_wall_back(cp) {
   ext = ext_main;
   int = int_main;
 
+  az_long_end = fold ? -a_stitch : a_stitch;
+
   template_joiners(cp=cp, ext)
     translate(v=fold ? [0, 0, 0] : [ext.x / 2 + r_end_quant * PI / 2, 0, 0]) {
-      leather_wall_end(ext=ext, cp=cp, ax_long=180, az_long=a_stitch, line=false);
-      leather_wall_long(ext=ext, int=int, cp=cp, hinge=true, az_wide=a_stitch, az_long=a_stitch, line=true, stitches=true);
+      leather_wall_end(ext=ext, cp=cp, ax_long=180, az_long=az_long_end, line=false);
+      leather_wall_long(ext=ext, int=int, cp=cp, hinge=true, az_wide=90 - a_stitch, az_long=a_stitch, line=true, stitches=true);
 
-      leather_wall_foldover(cp=cp, ext=ext, int=int, hinge=true, t_foldover=t_foldover, a_hinge=a_hinge_main, ay_wide=0, az_wide=-a_stitch, int_extra=0);
+      leather_wall_foldover(cp=cp, ext=ext, int=int, hinge=true, t_foldover=t_foldover, a_hinge=a_hinge_main, ay_wide=0, az_wide=a_stitch - 90, int_extra=0);
     }
 }
 
@@ -1427,12 +1446,12 @@ module leather_main_side(cp, ay_deep, ayz_long) {
 }
 
 module leather_main_side_left(cp) {
-  leather_main_side(cp, ay_deep=-a_stitch, ayz_long=-a_stitch);
+  leather_main_side(cp, ay_deep=a_stitch - 90, ayz_long=-a_stitch);
 }
 
 module leather_main_side_right(cp) {
   mirror(v=[0, 1, 0])
-    leather_main_side(cp, ay_deep=a_stitch, ayz_long=-a_stitch);
+    leather_main_side(cp, ay_deep=90 - a_stitch, ayz_long=-a_stitch);
 }
 
 module leather_lid_side(cp, ay_deep) {
@@ -1455,14 +1474,14 @@ module leather_lid_side(cp, ay_deep) {
                   rotate(a=90, v=[1, 0, 0])
                     left_half()
                       cylinder(h=t, d=int.z - t_leather_underhang_lid * 2, center=true);
-              mask_stitches_deep(stitch=stitch_leather, ext=ext, ax=90, ay=-ay_deep, dy=0, hinge=true);
+              mask_stitches_deep(stitch=stitch_leather, ext=ext, ax=90, ay=ay_deep - 90, dy=0, hinge=true);
             }
   }
 
-  leather_side(ext=ext, int=int, cp=cp, ay_deep=ay_deep, ayz_long=a_stitch);
+  leather_side(ext=ext, int=int, cp=cp, ay_deep=90 - ay_deep, ayz_long=a_stitch);
 
   intersection() {
-    leather_side_foldover(cp=cp, ext=ext, int=int, t_foldover=0, ay_hinge=a_hinge_lid, chamfer=t_leather_underhang_lid * 2 + t_leather_overhang_side * 2, ay_deep=ay_deep);
+    leather_side_foldover(cp=cp, ext=ext, int=int, t_foldover=0, ay_hinge=a_hinge_lid, chamfer=t_leather_underhang_lid * 2 + t_leather_overhang_side * 2, ay_deep=90 - ay_deep);
     union() {
       interior();
       if (fold) {
