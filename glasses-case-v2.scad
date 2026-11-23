@@ -94,9 +94,6 @@ shell_stitch_inset = -0.5; // [-10:0.05:10]
 // all stitches except when ends meet
 a_stitch = -45; // [-90:1:90]
 
-// back and front split at end mid
-two_piece_wall = false;
-
 scale_awl = 1.2; // [0.05:0.05:5]
 l1_awl = 1.5; // [0.00:0.05:5]
 l2_awl = 3; // [0.00:0.05:5]
@@ -604,7 +601,7 @@ module mask_pins(ext, int) {
 }
 
 module mask_template_joiner_line(ext) {
-  if (!fold && !two_piece_wall)
+  if (!fold)
     for (i = [-1, 1])
       translate(v=[i * l_template_joiner * 2 / 3, 0, -ext.z / 2 + t_template_line / 2 - t_template])
         cube(size=[t_template_line, ext.y - stitch_inset * 4, t_template_line], center=true);
@@ -652,7 +649,7 @@ module template_joiner_tongue(ext, mask) {
 }
 
 module template_joiners(cp, ext) {
-  if (!fold && !two_piece_wall) {
+  if (!fold) {
     difference() {
       union() {
         intersection() {
@@ -1027,11 +1024,6 @@ module leather_wall_end(ext, cp, ax_long, az_long, line, less_stitches) {
     for (i = [-1, 1])
       translate(v=[-ext.x / 2, 0, 0])
         mask_stitches_quartercircle(stitch=stitch_leather, ax=0, ay=0, az=i * az_long, dy=i * (ext.y / 2 - stitch_inset), dz=ext.z / 2 + t_leather / 2);
-
-    if (two_piece_wall)
-      translate(v=[-ext.x / 2, 0, 0])
-        rotate(a=-90 - a_end_quant / 2, v=[0, 1, 0])
-          mask_stitches_wide(stitch=stitch_leather, ext=ext, ay=0, az=90, dx=0, dz=ext.z / 2 + t_leather / 2, hinge=true, less_stitches=0);
   }
 
   module mask_end_stitches_unfolded() {
@@ -1047,9 +1039,6 @@ module leather_wall_end(ext, cp, ax_long, az_long, line, less_stitches) {
         mask_stitches_long(stitch=stitch_leather, ax=ax_long, az=i * az_long, x0=x0, x1=x1);
         mask_stitches_long(stitch=stitch_leather, ax=ax_long, az=a_mid, x0=x_mid, x1=x_mid);
       }
-
-    if (two_piece_wall)
-      mask_stitches_wide(stitch=stitch_leather, ext=ext, ay=180, az=90, dx=-ext.x / 2 - b_end.x + stitch_spacing / 2 + t_leather_overhang_wall, dz=-ext.z / 2 - t_template / 2, hinge=true, less_stitches=0);
   }
 
   module mask_end_stitches() {
