@@ -5,7 +5,6 @@ include <lib/joints.scad>
 
 // TODO
 // lid wall is always too long, needs to be reduced by ~2mm
-// 3 dovetails
 
 /* [Show Shell] */
 show_back = true;
@@ -92,7 +91,7 @@ stitch_spacing = 4.75; // [0:0.01:10]
 shell_stitch_inset = -0.5; // [-10:0.05:10]
 
 // all stitches except when ends meet
-a_stitch = -45; // [-90:1:90]
+a_stitch = -60; // [-90:1:90]
 
 scale_awl = 1.2; // [0.05:0.05:5]
 l1_awl = 1.5; // [0.00:0.05:5]
@@ -175,7 +174,7 @@ z_pivot_hinge = 2.75; // [0:0.01:5]
 /* [Template] */
 t_template = 2.0; // [0.05:0.05:5]
 t_template_line = 0.8; // [0.05:0.05:5]
-w_template_joiner = 12; // [0:1:20]
+w_template_joiner = 10; // [0:1:20]
 l_template_joiner = 8; // [0:1:20]
 a_template_joiner = 12.5; // [1:0.5:40]
 g_pin_template_joiner = 0.040; // [0:0.001:0.2]
@@ -607,10 +606,10 @@ module mask_template_joiner_line(ext) {
         cube(size=[t_template_line, ext.y - stitch_inset * 4, t_template_line], center=true);
 }
 
-module mask_template_joiner_socket(ext) {
+module mask_template_joiner_socket(ext, y) {
   t = (t_template + t_template_line) * 2;
   mirror(v=[1, 0, 0])
-    translate(v=[-l_template_joiner / 2, -ext.y / 5, ( -ext.z - t_template) / 2]) {
+    translate(v=[-l_template_joiner / 2, y, ( -ext.z - t_template) / 2]) {
       rotate(a=90, v=[0, 0, 1])
         dove_socket(
           l=w_template_joiner,
@@ -630,9 +629,9 @@ module mask_template_joiner_socket(ext) {
     }
 }
 
-module template_joiner_tongue(ext, mask) {
+module template_joiner_tongue(ext, mask, y) {
   mirror(v=[1, 0, 0])
-    translate(v=[l_template_joiner / 2, ext.y / 5, ( -ext.z - t_template) / 2])
+    translate(v=[l_template_joiner / 2, y, ( -ext.z - t_template) / 2])
       dove_tail(
         l=l_template_joiner,
         l_tail=l_template_joiner_tail,
@@ -648,20 +647,24 @@ module template_joiner_tongue(ext, mask) {
       );
 }
 
-module template_joiners(cp, ext) {
+module template_joiners(cp, ext, front) {
   if (!fold) {
+    y_socket = front ? [-ext.y / 4, ext.y / 4] : [0];
+    y_tongue = front ? [0] : [-ext.y / 4, ext.y / 4];
     difference() {
       union() {
         intersection() {
           children();
 
-          template_joiner_tongue(ext=ext, mask=true);
-
-          mask_template_joiner_socket(ext=ext);
+          for (y = y_socket)
+            mask_template_joiner_socket(ext=ext, y=y);
+          for (y = y_tongue)
+            template_joiner_tongue(ext=ext, y=y, mask=true);
         }
 
-        color(c=cp[1])
-          template_joiner_tongue(ext=ext);
+        for (y = y_tongue)
+          color(c=cp[1])
+            template_joiner_tongue(ext=ext, y=y);
       }
 
       mask_template_joiner_line(ext=ext);
@@ -1261,7 +1264,7 @@ module leather_wall_front(cp) {
 
   rotate(a=fold ? 0 : 180, v=[0, 0, 1])
     rotate(a=fold ? 180 : 0, v=[1, 0, 0])
-      template_joiners(cp=cp, ext)
+      template_joiners(cp=cp, ext, front=true)
         translate(v=fold ? [0, 0, 0] : [ext.x / 2 + r_end_quant * PI / 2, 0, 0]) {
           leather_wall_end(ext=ext, cp=cp, ax_long=180, az_long=az_long_end, line=false, less_stitches=0);
           leather_wall_long(ext=ext, int=int, cp=cp, hinge=false, az_wide=90 - a_stitch, az_long=a_stitch, line=true, stitches=true);
@@ -1276,7 +1279,7 @@ module leather_wall_back(cp) {
 
   az_long_end = fold ? -a_stitch : a_stitch;
 
-  template_joiners(cp=cp, ext)
+  template_joiners(cp=cp, ext, front=false)
     translate(v=fold ? [0, 0, 0] : [ext.x / 2 + r_end_quant * PI / 2, 0, 0]) {
       leather_wall_end(ext=ext, cp=cp, ax_long=180, az_long=az_long_end, line=false, less_stitches=0);
       leather_wall_long(ext=ext, int=int, cp=cp, hinge=true, az_wide=90 - a_stitch, az_long=a_stitch, line=true, stitches=true);
