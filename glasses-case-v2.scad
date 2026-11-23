@@ -955,12 +955,12 @@ module leather_lid_wall(cp) {
       mirror(v=[0, 0, 1]) {
         difference() {
           leather_wall_end(ext=ext, cp=cp, ax_long=180, az_long=-a_stitch, line=true);
-          mask_stitches_wide(stitch=stitch_leather, ext=ext, ay=0, az=a_stitch, dx=ext.x / 2 - stitch_inset_front, dz=-ext.z / 2, hinge=true);
+          mask_stitches_wide(stitch=stitch_leather, ext=ext, ay=180, az=a_stitch, dx=ext.x / 2 - stitch_inset_front, dz=(-ext.z - t) / 2, hinge=true);
         }
-        leather_wall_long(ext=ext, int=int, cp=cp, az_wide=a_stitch, az_long=-a_stitch, line=false, stitches=true);
+        leather_wall_long(ext=ext, int=int, cp=cp, az_wide=-a_stitch, az_long=-a_stitch, line=false, stitches=true);
 
         // approximate extra, a bit long, needs manually marked holes
-        leather_wall_foldover(cp=cp, ext=ext, int=int, hinge=false, t_foldover=0, a_hinge=a_hinge_lid, ay_wide=0, az_wide=-a_stitch, int_extra=int.z * PI / 2 - hinge_inset_stitches);
+        leather_wall_foldover(cp=cp, ext=ext, int=int, hinge=false, t_foldover=0, a_hinge=a_hinge_lid, ay_wide=0, az_wide=a_stitch, int_extra=int.z * PI / 2 - hinge_inset_stitches);
       }
     }
   }
