@@ -7,12 +7,11 @@ l_short = 10;
 l_long = 20;
 
 d_hole = 2.1;
-w_long = 1.6;
-w_short = 1.6;
+w_slot = 1.9;
 
-margin = 2;
+margin = w_slot * 2;
 
-body = [200 + (w_long / 2 + margin) * 2, l_long + margin * 2, 1];
+body = [200 + (w_slot / 2 + margin) * 2, l_long + margin * 2, 1];
 
 module holes() {
   for (i = [-1, 1]) {
@@ -26,20 +25,20 @@ module holes() {
     for (dx = [0:50:body.x / 2]) {
       if (dx % 100 != 0) {
         translate(v=[i * dx, 0, 0])
-          cube([w_short, l_short, body.z], center=true);
+          cuboid([w_slot, l_short, body.z], rounding=w_slot / 2, except=[TOP, BOTTOM]);
       }
     }
 
     for (dx = [0:100:body.x / 2]) {
       translate(v=[i * dx, 0, 0])
-        cube([w_long, l_long, body.z], center=true);
+        cuboid([w_slot, l_long, body.z], rounding=w_slot / 2, except=[TOP, BOTTOM]);
     }
   }
 }
 
 render() {
   difference() {
-    cube(body, center=true);
+    cuboid(size=body, rounding=margin, except=[TOP, BOTTOM]);
     holes();
   }
 }
