@@ -5,7 +5,7 @@ include <lib/joints.scad>
 
 // TODO
 // lid wall is always too long, needs to be reduced by ~2mm
-// change bottom end hole angle to match wide
+// 3 dovetails
 
 /* [Show Shell] */
 show_back = true;
@@ -326,8 +326,8 @@ module mask_stitches_long(stitch, ax, az, x0, x1) {
   }
 }
 
-module mask_stitches_wide(stitch, ext, ay, az, dx, dz, az, hinge) {
-  y = ext.y / 2 - stitch_inset - stitch_spacing;
+module mask_stitches_wide(stitch, ext, ay, az, dx, dz, az, hinge, less_stitches) {
+  y = ext.y / 2 - stitch_inset - less_stitches * stitch_spacing;
 
   translate(v=[dx, 0, dz]) {
 
@@ -355,7 +355,7 @@ module mask_stitches_deep(stitch, ext, ax, ay, dy, hinge) {
         mask_stitch(stitch=stitch, ax=ax, ay=ay, az=0);
     }
 
-    for (dz = [-z + spacing:spacing:z - spacing / 2])
+    for (dz = [-z + spacing:spacing:z - spacing / 2 + (stitch == stitch_leather ? spacing : 0)])
       translate(v=[0, 0, dz])
         mask_stitch(stitch=stitch, ax=ax, ay=ay, az=0);
   }
@@ -367,7 +367,6 @@ module mask_stitches_quartercircle(stitch, ax, ay, az, dy, dz, da_start = 0, da_
   for (a = [-180 + da_start:a_end_quant:-90 - da_end]) {
     rotate(a=a, v=[0, 1, 0]) {
       translate(v=[0, dy, dz])
-        // mask_stitch(stitch=stitch, ax=ax, ay=(a == -90 ? 0 : ay), az=(a == -90 ? 0 : -az));
         mask_stitch(stitch=stitch, ax=ax, ay=(a == -90 ? ay_meet : ay), az=(a == -90 ? az_meet : az));
     }
   }
@@ -503,7 +502,7 @@ module magnet_shroud_back(ext, int, dz) {
       mask_magnets_back(ext, int, dz);
 
       dx = ext.x / 2 - stitch_inset_back - hinge_inset_stitches;
-      mask_stitches_wide(stitch=stitch_shell, ext=ext, ay=0, az=90, dx=dx, dz=( -ext.z + t_wall - t_foldover) / 2, hinge=true);
+      mask_stitches_wide(stitch=stitch_shell, ext=ext, ay=0, az=90, dx=dx, dz=( -ext.z + t_wall - t_foldover) / 2, hinge=true, less_stitches=1);
     }
   }
 }
@@ -778,7 +777,7 @@ module shell_long(ext, int, hinge, chamfer, stitches) {
     }
 
     dx = ext.x / 2 - (hinge ? stitch_inset_back : stitch_inset_front) - (hinge ? hinge_inset_stitches : 0);
-    mask_stitches_wide(stitch=stitch_shell, ext=ext, ay=0, az=90, dx=dx, dz=( -ext.z + t_wall - t_foldover) / 2, hinge=hinge);
+    mask_stitches_wide(stitch=stitch_shell, ext=ext, ay=0, az=90, dx=dx, dz=( -ext.z + t_wall - t_foldover) / 2, hinge=hinge, less_stitches=1);
   }
 
   module mask_int() {
@@ -846,7 +845,7 @@ module shell_lid_front(cp) {
 
     dbg_foldover() mask_foldover_wide(ext=ext_lid, int=int_lid, w=0, t=t_wall);
 
-    mask_stitches_wide(stitch=stitch_shell, ext=ext_lid, ay=0, az=90, dx=ext_lid.x / 2 - stitch_inset_front, dz=( -ext_lid.z + t_wall - t_foldover) / 2, hinge=false);
+    mask_stitches_wide(stitch=stitch_shell, ext=ext_lid, ay=0, az=90, dx=ext_lid.x / 2 - stitch_inset_front, dz=( -ext_lid.z + t_wall - t_foldover) / 2, hinge=false, less_stitches=1);
   }
 }
 
@@ -878,7 +877,7 @@ module shell_lid_back(cp) {
         mirror(v=[0, i == 1 ? 1 : 0, 0])
           mask_chamfer_ext_hinge(ext=ext_lid, l=ext_lid.z);
 
-    mask_stitches_wide(stitch=stitch_shell, ext=ext_lid, ay=0, az=90, dx=ext_lid.x / 2 - stitch_inset_back - hinge_inset_stitches, dz=( -ext_lid.z + t_wall - t_foldover) / 2, hinge=true);
+    mask_stitches_wide(stitch=stitch_shell, ext=ext_lid, ay=0, az=90, dx=ext_lid.x / 2 - stitch_inset_back - hinge_inset_stitches, dz=( -ext_lid.z + t_wall - t_foldover) / 2, hinge=true, less_stitches=1);
   }
 }
 
@@ -930,8 +929,8 @@ module leather_lid_wall(cp) {
     rotate(a=fold ? 0 : 180, v=[0, 0, 1])
       translate(v=tr_back) {
         difference() {
-          leather_wall_end(ext=ext, cp=cp, ax_long=0, az_long=az_long, line=false);
-          mask_stitches_wide(stitch=stitch_leather, ext=ext, ay=0, az=a_stitch - 90, dx=ext.x / 2 - stitch_inset_back - hinge_inset_stitches, dz=-ext.z / 2 - t / 2, hinge=true);
+          leather_wall_end(ext=ext, cp=cp, ax_long=0, az_long=az_long, line=false, less_stitches=2);
+          mask_stitches_wide(stitch=stitch_leather, ext=ext, ay=0, az=a_stitch - 90, dx=ext.x / 2 - stitch_inset_back - hinge_inset_stitches, dz=-ext.z / 2 - t / 2, hinge=true, less_stitches=0);
 
           // covers hinge chamfer
           cutout = [hinge_inset_dx + t_leather, t_side + t_leather_overhang_wall + chamfer_int, t];
@@ -963,8 +962,8 @@ module leather_lid_wall(cp) {
     translate(v=tr_front) {
       mirror(v=[0, 0, 1]) {
         difference() {
-          leather_wall_end(ext=ext, cp=cp, ax_long=180, az_long=az_long, line=true);
-          mask_stitches_wide(stitch=stitch_leather, ext=ext, ay=180, az=90 - a_stitch, dx=ext.x / 2 - stitch_inset_front, dz=( -ext.z - t) / 2, hinge=true);
+          leather_wall_end(ext=ext, cp=cp, ax_long=180, az_long=az_long, line=true, less_stitches=1);
+          mask_stitches_wide(stitch=stitch_leather, ext=ext, ay=180, az=90 - a_stitch, dx=ext.x / 2 - stitch_inset_front, dz=( -ext.z - t) / 2, hinge=true, less_stitches=0);
         }
         leather_wall_long(ext=ext, int=int, cp=cp, az_wide=a_stitch - 90, az_long=az_long, line=false, stitches=true);
 
@@ -1021,7 +1020,7 @@ module back() {
   magnet_shroud_back(ext=ext_main, int=int_main, dz=t_foldover / 2);
 }
 
-module leather_wall_end(ext, cp, ax_long, az_long, line) {
+module leather_wall_end(ext, cp, ax_long, az_long, line, less_stitches) {
   b_end = [2 * r_end_quant * PI / 4 + t_leather_overhang_wall, ext.y + t_leather_overhang_wall * 2, t_leather];
 
   module mask_end_stitches_folded() {
@@ -1032,7 +1031,7 @@ module leather_wall_end(ext, cp, ax_long, az_long, line) {
     if (two_piece_wall)
       translate(v=[-ext.x / 2, 0, 0])
         rotate(a=-90 - a_end_quant / 2, v=[0, 1, 0])
-          mask_stitches_wide(stitch=stitch_leather, ext=ext, ay=0, az=90, dx=0, dz=ext.z / 2 + t_leather / 2, hinge=true);
+          mask_stitches_wide(stitch=stitch_leather, ext=ext, ay=0, az=90, dx=0, dz=ext.z / 2 + t_leather / 2, hinge=true, less_stitches=0);
   }
 
   module mask_end_stitches_unfolded() {
@@ -1041,7 +1040,7 @@ module leather_wall_end(ext, cp, ax_long, az_long, line) {
     x_mid = -ext.x / 2 - round_nearest(b_end.x, stitch_spacing);
 
     x0 = x_mid + stitch_spacing;
-    x1 = -ext.x / 2;
+    x1 = -ext.x / 2 - less_stitches * stitch_spacing;
 
     for (i = [-1, 1])
       translate(v=[0, i * ( (ext.y) / 2 - stitch_inset), -ext.z / 2 - t_template / 2]) {
@@ -1050,7 +1049,7 @@ module leather_wall_end(ext, cp, ax_long, az_long, line) {
       }
 
     if (two_piece_wall)
-      mask_stitches_wide(stitch=stitch_leather, ext=ext, ay=180, az=90, dx=-ext.x / 2 - b_end.x + stitch_spacing / 2 + t_leather_overhang_wall, dz=-ext.z / 2 - t_template / 2, hinge=true);
+      mask_stitches_wide(stitch=stitch_leather, ext=ext, ay=180, az=90, dx=-ext.x / 2 - b_end.x + stitch_spacing / 2 + t_leather_overhang_wall, dz=-ext.z / 2 - t_template / 2, hinge=true, less_stitches=0);
   }
 
   module mask_end_stitches() {
@@ -1201,7 +1200,8 @@ module leather_wall_foldover(cp, ext, int, hinge, t_foldover, a_hinge, ay_wide, 
                 : 0
               ),
               dz=-int.z / 2 - t_foldover + t / 2,
-              hinge=true
+              hinge=true,
+              less_stitches=1,
             );
           }
   }
@@ -1217,14 +1217,16 @@ module leather_wall_long(ext, int, cp, hinge, az_wide, az_long, line, stitches) 
   t = fold ? t_leather : t_template;
 
   module mask_stitches() {
-    x0 = -ext.x / 2;
-    x1 = ext.x / 2 - (hinge ? hinge_inset_stitches : 0);
 
-    for (i = [-1, 1])
-      translate(v=[0, i * ( (ext.y) / 2 - stitch_inset), -ext.z / 2 - t / 2])
-        mask_stitches_long(stitch=stitch_leather, ax=180, az=i * az_long, x0=x0, x1=x1);
+    if (ext == ext_main) {
+      x0 = -ext.x / 2;
+      x1 = ext.x / 2 - (hinge ? hinge_inset_stitches : 0) - stitch_spacing;
+      for (i = [-1, 1])
+        translate(v=[0, i * ( (ext.y) / 2 - stitch_inset), -ext.z / 2 - t / 2])
+          mask_stitches_long(stitch=stitch_leather, ax=180, az=i * az_long, x0=x0, x1=x1);
+    }
 
-    mask_stitches_wide(stitch=stitch_leather, ext=ext, ay=180, az=-az_wide, dx=ext.x / 2 - (hinge ? stitch_inset_back : stitch_inset_front) + (hinge ? -hinge_inset_stitches : 0), dz=-ext.z / 2 - t / 2, hinge=true);
+    mask_stitches_wide(stitch=stitch_leather, ext=ext, ay=180, az=-az_wide, dx=ext.x / 2 - (hinge ? stitch_inset_back : stitch_inset_front) + (hinge ? -hinge_inset_stitches : 0), dz=-ext.z / 2 - t / 2, hinge=true, less_stitches=0);
   }
 
   module body() {
@@ -1272,7 +1274,7 @@ module leather_wall_front(cp) {
     rotate(a=fold ? 180 : 0, v=[1, 0, 0])
       template_joiners(cp=cp, ext)
         translate(v=fold ? [0, 0, 0] : [ext.x / 2 + r_end_quant * PI / 2, 0, 0]) {
-          leather_wall_end(ext=ext, cp=cp, ax_long=180, az_long=az_long_end, line=false);
+          leather_wall_end(ext=ext, cp=cp, ax_long=180, az_long=az_long_end, line=false, less_stitches=0);
           leather_wall_long(ext=ext, int=int, cp=cp, hinge=false, az_wide=90 - a_stitch, az_long=a_stitch, line=true, stitches=true);
 
           leather_wall_foldover(cp=cp, ext=ext, int=int, hinge=false, t_foldover=t_foldover, a_hinge=a_hinge_main, ay_wide=0, az_wide=a_stitch - 90, int_extra=0);
@@ -1287,7 +1289,7 @@ module leather_wall_back(cp) {
 
   template_joiners(cp=cp, ext)
     translate(v=fold ? [0, 0, 0] : [ext.x / 2 + r_end_quant * PI / 2, 0, 0]) {
-      leather_wall_end(ext=ext, cp=cp, ax_long=180, az_long=az_long_end, line=false);
+      leather_wall_end(ext=ext, cp=cp, ax_long=180, az_long=az_long_end, line=false, less_stitches=0);
       leather_wall_long(ext=ext, int=int, cp=cp, hinge=true, az_wide=90 - a_stitch, az_long=a_stitch, line=true, stitches=true);
 
       leather_wall_foldover(cp=cp, ext=ext, int=int, hinge=true, t_foldover=t_foldover, a_hinge=a_hinge_main, ay_wide=0, az_wide=a_stitch - 90, int_extra=0);
@@ -1384,7 +1386,7 @@ module leather_side(ext, int, cp, ay_deep, ayz_long) {
     translate(v=[0, (ext.y + t) / 2, 0]) {
       translate(v=[0, 0, dz_stitch])
         rotate(a=-90, v=[1, 0, 0])
-          mask_stitches_long(stitch=stitch_leather, ax=0, az=-ayz_long, x0=-ext.x / 2, x1=ext.x / 2);
+          mask_stitches_long(stitch=stitch_leather, ax=0, az=-ayz_long, x0=-ext.x / 2, x1=ext.x / 2 - stitch_spacing);
 
       if (ext == ext_main)
         translate(v=[0, 0, -dz_stitch])
