@@ -3,9 +3,6 @@ include <lib/geom.scad>
 include <lib/colours.scad>
 include <lib/joints.scad>
 
-// TODO
-// hinge holes for back
-
 /* [Show Shell] */
 show_back = true;
 show_front = false;
@@ -1342,12 +1339,14 @@ module leather_side_foldover(cp, ext, int, t_foldover, ay_hinge, chamfer, ay_dee
     translate(v=fold ? [0, 0, 0] : shifted)
       rotate(a=fold ? 0 : 90, v=[0, 0, 1])
         translate(v=fold ? [0, 0, 0] : -folded)
-          difference()
+          difference() {
             translate(v=folded)
               rotate(a=-90, v=[0, 0, 1])
                 rotate(a=90, v=[1, 0, 0])
                   linear_extrude(h=t, center=true)
                     polygon(p_fedge);
+            mask_hinge_pin(ext=ext, ay=ay_hinge, d=d_hinge_pin_main, l=l_hinge_pin_shell, teardrop=false);
+          }
   }
 
   module inner() {
