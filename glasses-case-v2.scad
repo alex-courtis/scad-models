@@ -3,6 +3,9 @@ include <lib/geom.scad>
 include <lib/colours.scad>
 include <lib/joints.scad>
 
+// TODO
+// cut foldover inner at 45
+
 /* [Show Shell] */
 show_back = true;
 show_front = false;
@@ -1288,7 +1291,7 @@ module leather_wall_back(cp) {
       leather_wall_end(ext=ext, cp=cp, ax_long=180, az_long=az_long_end, line=false, less_stitches=0);
       leather_wall_long(ext=ext, int=int, cp=cp, hinge=true, az_wide=90 - a_stitch, az_long=a_stitch, line=true, stitches=true);
 
-      leather_wall_foldover(cp=cp, ext=ext, int=int, hinge=true, t_foldover=t_foldover, a_hinge=a_hinge_main, ay_wide=0, az_wide=a_stitch - 90, int_extra=0);
+      leather_wall_foldover(cp=cp, ext=ext, int=int, hinge=true, t_foldover=0, a_hinge=a_hinge_main, ay_wide=0, az_wide=a_stitch - 90, int_extra=0);
     }
 }
 
