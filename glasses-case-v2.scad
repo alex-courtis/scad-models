@@ -3,8 +3,6 @@ include <lib/geom.scad>
 include <lib/colours.scad>
 include <lib/joints.scad>
 
-// TODO increase spacing of end stitches
-
 /* [Show Shell] */
 show_back = true;
 show_front = false;
@@ -194,8 +192,8 @@ echo(x_quant=x_quant);
 y_quant = round_nearest(int_main_target.y + 2 * t_side - 2 * stitch_inset, stitch_spacing) + 2 * stitch_inset;
 echo(y_quant=y_quant);
 
-// quantize external z - end radius outside of leather
-r_end = int_main_target.z / 2 + t_wall + t_leather;
+// quantize external z - radius of side stitches
+r_end = int_main_target.z / 2 + t_wall - stitch_inset;
 echo(r_end=r_end);
 
 // angle at spacing
@@ -206,13 +204,13 @@ echo(a_end=a_end);
 a_end_quant = 180 / round(180 / a_end);
 echo(a_end_quant=a_end_quant);
 
-// new outer leather radius
-r_end_quant_outer = arc_radius(a_end_quant, stitch_spacing);
-echo(r_end_quant_outer=r_end_quant_outer);
-
-// new inner leather radius
-r_end_quant_inner = r_end_quant_outer - t_leather;
+// inner leather radius
+r_end_quant_inner = arc_radius(a_end_quant, stitch_spacing) + stitch_inset;
 echo(r_end_quant_inner=r_end_quant_inner);
+
+// outer leather radius
+r_end_quant_outer = r_end_quant_inner + t_leather;
+echo(r_end_quant_outer=r_end_quant_outer);
 
 ext_main = [x_quant, y_quant, 2 * r_end_quant_inner];
 echo(ext_main=ext_main);
@@ -1035,7 +1033,7 @@ module leather_wall_end(ext, cp, ax_long, az_long, line, less_stitches) {
   module mask_end_stitches_unfolded() {
     a_mid = (az_long < -45 || az_long > 45) ? 90 : 0;
 
-    spacing = stitch_spacing * r_end_quant_inner / r_end_quant_outer;
+    spacing = a_end_quant / 90 * b_end.x;
 
     x_mid = -ext.x / 2 - round_nearest(b_end.x, spacing);
 
