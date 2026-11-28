@@ -4,7 +4,7 @@ include <lib/colours.scad>
 include <lib/joints.scad>
 
 // TODO
-// cut foldover inner at 45
+// hinge holes for back
 
 /* [Show Shell] */
 show_back = true;
@@ -1183,7 +1183,12 @@ module leather_wall_foldover(cp, ext, int, hinge, t_foldover, a_hinge, ay_wide, 
         translate(v=fold ? [0, 0, 0] : -folded)
           difference() {
             translate(v=folded)
-              cube(b_finner, center=true);
+              cuboid(
+                size=b_finner,
+                chamfer=hinge ? (b_finner.y - b_fedge.y) / 2 : 0,
+                edges=[FRONT + RIGHT, BACK + RIGHT],
+              );
+
             mask_stitches_wide(
               stitch=stitch_leather,
               ext=ext,
