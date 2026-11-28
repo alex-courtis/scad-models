@@ -27,6 +27,12 @@ function vector_round_nearest(v, dv) = [for (i = [0:1:len(v) - 1]) round(v[i] / 
 // round a number to nearest
 function round_nearest(n, dn) = round(n / dn) * dn;
 
+// round a number up to nearest
+function round_up_nearest(n, dn) = ceil(n / dn) * dn;
+
+// round a number down to nearest
+function round_down_nearest(n, dn) = floor(n / dn) * dn;
+
 // chord straight length
 function chord_len(a, r) = r * 2 * sin(a / 2);
 
