@@ -1,8 +1,7 @@
 include <BOSL2/std.scad>
 include <lib/geom.scad>
 
-// b_body = [170, 25, 20];
-b_body = [30, 20, 7.5];
+b_body = [170, 25, 20];
 t_base = 2;
 t_wall = 2;
 
@@ -12,10 +11,9 @@ d_pin = 5.05;
 t_rib = 2;
 t_wall_pin = 2;
 
-// outset_pin = [25, 50, 75];
-outset_pin = [];
+outset_pin = [25, 50, 75];
 
-ri_pen = 5.1;
+ri_pen = 5.05;
 rc_pen = ri_pen / cos(22.5);
 h_pen = 40;
 
