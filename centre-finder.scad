@@ -1,7 +1,8 @@
 include <BOSL2/std.scad>
 include <lib/geom.scad>
 
-b_body = [170, 25, 20];
+// b_body = [170, 25, 20];
+b_body = [60, 20, 7.5];
 t_base = 2;
 t_wall = 2;
 
@@ -11,11 +12,12 @@ d_pin = 5.05;
 t_rib = 2;
 t_wall_pin = 2;
 
-outset_pin = [25, 50, 75];
+// outset_pin = [25, 50, 75];
+outset_pin = [20];
 
-ri_pen = 5;
-r_pen = ri_pen / cos(22.5);
-h_pen = 60;
+r_pen = 5 / cos(22.5);
+// h_pen = 60;
+h_pen = 20;
 
 $fn = 120;
 
@@ -26,8 +28,7 @@ module mask_pin() {
 }
 
 module mask_pen() {
-  rotate(a=[0, 0, 22.5])
-    cyl(h=h_pen * 2, r=r_pen, $fn=8);
+  cyl(h=h_pen * 2, r=r_pen, $fn=8);
 }
 
 module pins() {
@@ -40,13 +41,12 @@ module pins() {
 
 module pen() {
   translate(v=[0, 0, (h_pen - b_body.z) / 2])
-    rotate(a=[0, 0, 22.5])
-      cyl(
-        h=h_pen,
-        r=b_body.y / 2 / cos(22.5),
-        chamfer2=t_wall,
-        $fn=8
-      );
+    cyl(
+      h=h_pen,
+      d=b_body.y,
+      chamfer2=t_wall,
+      $fn=8
+    );
 }
 
 module body() {
