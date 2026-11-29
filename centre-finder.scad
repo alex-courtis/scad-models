@@ -13,7 +13,7 @@ t_wall_pin = 2;
 
 outset_pin = [25, 50, 75];
 
-d_pen = 10.5 / sqrt(3) * 2;
+r_pen = 5 / cos(22.5);
 h_pen = 60;
 
 $fn = 120;
@@ -25,8 +25,7 @@ module mask_pin() {
 }
 
 module mask_pen() {
-  rotate(a=[0, 0, 30])
-    cyl(h=h_pen * 2, d=d_pen, $fn=6);
+  cyl(h=h_pen * 2, r=r_pen, $fn=8);
 }
 
 module pins() {
@@ -39,13 +38,12 @@ module pins() {
 
 module pen() {
   translate(v=[0, 0, (h_pen - b_body.z) / 2])
-    rotate(a=[0, 0, 30])
-      cyl(
-        h=h_pen,
-        d=b_body.y,
-        chamfer2=t_wall,
-        $fn=6
-      );
+    cyl(
+      h=h_pen,
+      d=b_body.y,
+      chamfer2=t_wall,
+      $fn=8
+    );
 }
 
 module body() {
