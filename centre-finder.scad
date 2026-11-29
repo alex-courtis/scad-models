@@ -2,7 +2,7 @@ include <BOSL2/std.scad>
 include <lib/geom.scad>
 
 // b_body = [170, 25, 20];
-b_body = [60, 20, 7.5];
+b_body = [30, 20, 7.5];
 t_base = 2;
 t_wall = 2;
 
@@ -13,11 +13,11 @@ t_rib = 2;
 t_wall_pin = 2;
 
 // outset_pin = [25, 50, 75];
-outset_pin = [20];
+outset_pin = [];
 
-r_pen = 5 / cos(22.5);
-// h_pen = 60;
-h_pen = 20;
+ri_pen = 5.1;
+rc_pen = ri_pen / cos(22.5);
+h_pen = 40;
 
 $fn = 120;
 
@@ -28,10 +28,10 @@ module mask_pin() {
 }
 
 module mask_pen() {
-  cyl(h=h_pen * 2, r=r_pen, $fn=8);
+  cyl(h=h_pen * 2, r=rc_pen, $fn=8);
 }
 
-module pins() {
+module shaft_pins() {
   for (dx = concat(outset_pin, -outset_pin))
     translate(v=[dx, 0, 0]) {
       cuboid(size=[t_rib, b_body.y, b_body.z]);
@@ -39,11 +39,11 @@ module pins() {
     }
 }
 
-module pen() {
+module shaft_pen() {
   translate(v=[0, 0, (h_pen - b_body.z) / 2])
     cyl(
       h=h_pen,
-      d=b_body.y,
+      r=b_body.y / 2,
       chamfer2=t_wall,
       $fn=8
     );
@@ -71,8 +71,8 @@ render() {
   difference() {
     union() {
       body();
-      pins();
-      pen();
+      shaft_pins();
+      shaft_pen();
     }
     mask_pin();
     mask_pen();
