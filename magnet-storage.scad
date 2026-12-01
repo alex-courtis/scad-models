@@ -21,14 +21,14 @@ rat_slot = 1.03;
 
 // dt for circular, lwt for rect
 magnets = [
-  [6, 2, "N42"],
-  [6, 3, "N45"],
-  [6, 3, "N45"],
-  [6, 4, "N45"],
-  [6, 4, "N45"],
-  [7, 2, "N50"],
-  [7, 3, "N50"],
-  [7, 5, "N42"],
+  [3, 3, "N42"],
+  [10, 2.8, 1.9, "N50"],
+  [4, 3, "N50"],
+  [4, 3.5, "N48"],
+  [19, 3, 3, "N38"],
+  [5, 2, "N50"],
+  [5, 3, "N50"],
+  [5, 4, "N50"],
 ];
 
 d_hole = 2.35;
@@ -98,7 +98,9 @@ module txt(i) {
   dim =
     len(magnet) == 4 ?
       str(magnet.x, "x", magnet.y, "x", magnet.z)
-    : str(magnet.x, "x", magnet.y);
+    : magnet.y > 0 ?
+      str(magnet.x, "x", magnet.y)
+    : str(magnet.x);
 
   rating =
     len(magnet) == 4 ?
