@@ -9,13 +9,15 @@ t_end = 10;
 
 rounding = 1.2;
 
-font = "Hack";
-font_size = 4;
+font = "Hack:style=bold";
+font_size = 3.5;
 text_depth = 0.6;
 
 l = 77.5;
 h = 15;
 n_holes = 4;
+
+rat_slot = 1.03;
 
 // dt for circular, lwt for rect
 magnets = [
@@ -28,9 +30,6 @@ magnets = [
   [7, 3, "N50"],
   [7, 5, "N42"],
 ];
-
-// enlarge: slots / magnets
-rat_slot = 1.1;
 
 d_hole = 2.35;
 t_base_hole = 1.2;
