@@ -1,49 +1,39 @@
 include <BOSL2/std.scad>
 include <lib/geom.scad>
 
-w = 150;
-t_side = 3;
-t_end = 6;
+show_text = false;
 
-font = "Inter"; //:style=Bold";
+w = 150;
+t_side = 4;
+t_end = 10;
+
+rounding = 1.2;
+
+font = "Hack";
 font_size = 4;
 text_depth = 0.6;
 
-// l = 75;
-// h = 15;
-// n_holes = 4;
-// magnets = [2, 3, 4, 5, 6, 6, 8, 10, 10, 12, 12];
-
-// l = 75;
-// h = 15;
-// n_holes = 5;
-// magnets = [12, 10, 10, [10, 5], 8, 8, 6, 5, 4, 3, 2];
-
-l = 75;
+l = 77.5;
 h = 15;
-n_holes = 5;
-magnets = [2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6];
+n_holes = 4;
+
+// dt for circular, lwt for rect
+magnets = [
+  [6, 2, "N42"],
+  [6, 3, "N45"],
+  [6, 3, "N45"],
+  [6, 4, "N45"],
+  [6, 4, "N45"],
+  [7, 2, "N50"],
+  [7, 3, "N50"],
+  [7, 5, "N42"],
+];
+
+// enlarge: slots / magnets
 rat_slot = 1.1;
-
-// l = 75;
-// h = 27.5;
-// n_holes = 4;
-// magnets = [20, 15, 20, 15, 20];
-// // magnets = [15, 20, 15, 20, 15];
-
-// l = 112.5;
-// h = 27.5;
-// n_holes = 4;
-// magnets = [25, 25, 25];
-
-// l = 75;
-// h = 40;
-// n_holes = 5;
-// magnets = [[15, 25], [10, 20], [10, 30], [10, 20], [15, 25]];
 
 d_hole = 2.35;
 t_base_hole = 1.2;
-// t_base_hole = 0;
 
 // shift circular slot up by d * rat_up
 rat_up = 0.25;
@@ -52,11 +42,8 @@ rat_up = 0.25;
 lip_w = 3;
 lip_h = 3;
 
-// enlarge: slots / magnets
-// rat_slot = 1.03;
-
 echo(magnets=magnets);
-slots = magnets * rat_slot;
+slots = [for (m = magnets) len(m) == 4 ? m.xy * rat_slot : m.x * rat_slot];
 echo(slots=slots);
 
 w_slots = [for (s = magnets) is_list(s) ? s.x : s] * rat_slot;
@@ -108,17 +95,41 @@ module slot_rect(i) {
 
 module txt(i) {
   magnet = magnets[i];
-  s = is_list(magnet) ? str(magnet.x, "x", magnet.y) : str(magnet);
 
-  translate(v=[0, (l - t_end) / 2, -text_depth / 2]) {
-    linear_extrude(h=text_depth, center=true) {
-      text(
-        font=font,
-        size=font_size,
-        text=s,
-        valign="center",
-        halign="center",
-      );
+  dim =
+    len(magnet) == 4 ?
+      str(magnet.x, "x", magnet.y, "x", magnet.z)
+    : str(magnet.x, "x", magnet.y);
+
+  rating =
+    len(magnet) == 4 ?
+      magnet[3]
+    : magnet[2];
+
+  translate(v=[0, l / 2, -text_depth / 2]) {
+
+    translate(v=[0, -t_end * 1 / 4 - rounding / 2, 0]) {
+      linear_extrude(h=text_depth, center=true) {
+        text(
+          font=font,
+          size=font_size,
+          text=dim,
+          valign="center",
+          halign="center",
+        );
+      }
+    }
+
+    translate(v=[0, -t_end * 3 / 4, 0]) {
+      linear_extrude(h=text_depth, center=true) {
+        text(
+          font=font,
+          size=font_size,
+          text=rating,
+          valign="center",
+          halign="center",
+        );
+      }
     }
   }
 }
@@ -144,13 +155,15 @@ module slots(i = 0) {
     translate(v=[half_gap_prev, 0, 0]) {
 
       translate(v=[x / 2, 0, 0]) {
-        if (rect) {
-          slot_rect(i);
-        } else {
-          slot_cyl(i);
+        if (!show_text) {
+          if (rect) {
+            slot_rect(i);
+          } else {
+            slot_cyl(i);
+          }
+          holes();
         }
         txt(i);
-        holes();
 
         half_gap_next = x / 2 * ratio_gaps;
         translate(v=[half_gap_next, 0, 0]) {
@@ -167,14 +180,15 @@ module outer() {
   translate(v=[w / 2, 0, h / 2]) {
     cuboid(
       size=[w, l, h],
-      rounding=1.2,
+      rounding=rounding,
     );
   }
 }
 
 render() {
   difference() {
-    outer();
+    if (!show_text)
+      outer();
     translate(v=[t_side, 0, h])
       slots();
   }
