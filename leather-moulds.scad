@@ -1,10 +1,10 @@
 include <BOSL2/std.scad>
 include <lib/geom.scad>
 
-rounding_outer = 4;
+rounding_outer = 2.5;
 
-gap_outer = 7.5;
-t_outer = 15;
+gap_outer = 3.5;
+t_outer = 12;
 
 d_inners = [20, 14, 17, 19];
 // from d_inners[i - 1] to d_inners[i]
@@ -14,9 +14,9 @@ l_inners = [0, 40, 35, 75];
 h_inner = 17;
 
 // total
-h_outer = 25;
+h_outer = 24;
 
-t_brace = 3;
+t_brace = 4;
 w_brace = 20;
 
 flat_top_inner = 0.2;
