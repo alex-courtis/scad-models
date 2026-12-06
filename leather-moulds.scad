@@ -21,7 +21,62 @@ w_brace = 20;
 
 flat_top_inner = 0.2;
 
+d_screw_outer = 3.2;
+d_screw_inner = 2.9;
+// inside body
+l_screw = 10;
+// split then solid
+w_clamp = [8, 12];
+
 $fn = 200;
+
+module mask_screws(d, h, a_teardrop) {
+  dy = d_inners[len(d_inners) - 1] / 2 + gap_outer + t_outer / 2;
+
+  for (side = [-1, 0, 1])
+    translate(v=[0, side * dy, 0]) {
+      if (is_undef(a_teardrop)) {
+        rotate(a=[0, 90, 0])
+          cyl(h=h, d=d);
+      } else {
+        rotate(a=[a_teardrop, 0, 0])
+          rotate(a=[0, 0, 90])
+            teardrop(h=h, d=d);
+      }
+    }
+}
+
+module mask_end() {
+  d_end = max(d_inners) * 8;
+  b = [d_end, d_end, h_outer];
+  translate(v=[vector_sum(l_inners) + d_end / 2, 0, 0])
+    cuboid(size=b);
+}
+
+module clamp() {
+  module body() {
+    translate(v=[vector_sum(l_inners) + w_clamp[0] / 2, 0, 0]) {
+      dy = d_inners[len(d_inners) - 1] / 2 + gap_outer + t_outer / 2;
+
+      for (side = [-1, 0, 1])
+        translate(v=[0, side * dy, 0])
+          rotate(a=[0, 90, 0])
+            cyl(h=w_clamp[0], d=t_outer);
+
+      hull() {
+        for (side = [-1, 1])
+          translate(v=[(w_clamp[0] + w_clamp[1]) / 2, side * dy, 0])
+            rotate(a=[0, 90, 0])
+              cyl(h=w_clamp[1], d=t_outer);
+      }
+    }
+  }
+  difference() {
+    body();
+    translate(v=[vector_sum(l_inners) + (w_clamp[0] + w_clamp[1]) / 2, 0, 0])
+      mask_screws(h=w_clamp[0] + w_clamp[1], d=d_screw_outer, a_teardrop=undef);
+  }
+}
 
 module inner(i = 0) {
   module domed_cyl(d) {
@@ -35,16 +90,25 @@ module inner(i = 0) {
       cyl(h=h_inner / 2, d=d);
   }
 
-  translate(v=[l_inners[i], 0, 0]) {
-    hull() {
-      domed_cyl(d=d_inners[i]);
+  module body(i = 0) {
+    translate(v=[l_inners[i], 0, 0]) {
+      hull() {
+        domed_cyl(d=d_inners[i]);
 
-      translate(v=[l_inners[i + 1], 0, 0])
-        domed_cyl(d=d_inners[i + 1]);
+        translate(v=[l_inners[i + 1], 0, 0])
+          domed_cyl(d=d_inners[i + 1]);
+      }
+
+      if (i < len(d_inners) - 2)
+        body(i + 1);
     }
+  }
 
-    if (i < len(d_inners) - 2)
-      inner(i + 1);
+  difference() {
+    body();
+    mask_end();
+    translate(v=[vector_sum(l_inners) - l_screw / 2, 0, 0])
+      mask_screws(h=l_screw, d=d_screw_inner, a_teardrop=0);
   }
 }
 
@@ -125,13 +189,6 @@ module outer() {
     }
   }
 
-  module mask_end() {
-    d_end = d_inners[len(d_inners) - 1] + dd * 2;
-    b = [d_end, d_end, h_outer];
-    translate(v=[vector_sum(l_inners) + d_end / 2, 0, 0])
-      cuboid(size=b);
-  }
-
   module braces() {
     d_end = d_inners[len(d_inners) - 1] + dd * 2;
     intersection() {
@@ -145,15 +202,19 @@ module outer() {
     }
   }
 
-  translate(v=[0, 0, h_outer / 2 - h_inner / 2]) {
-    difference() {
-      body();
-      mask_hollow();
-      mask_chamfer_round();
-      mask_chamfer_linear();
-      mask_end();
+  difference() {
+    translate(v=[0, 0, h_outer / 2 - h_inner / 2]) {
+      difference() {
+        body();
+        mask_hollow();
+        mask_chamfer_round();
+        mask_chamfer_linear();
+        mask_end();
+      }
+      braces();
     }
-    braces();
+    translate(v=[vector_sum(l_inners) - l_screw / 2, 0, 0])
+      mask_screws(h=l_screw, d=d_screw_inner, a_teardrop=180);
   }
 }
 
@@ -162,4 +223,7 @@ render() {
     inner();
   color(c="orange")
     outer();
+  // translate(v=[10, 0, 0])
+  color(c="pink")
+    clamp();
 }
