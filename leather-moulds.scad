@@ -223,7 +223,7 @@ render() {
     inner();
   color(c="orange")
     outer();
-  // translate(v=[10, 0, 0])
-  color(c="pink")
-    clamp();
+  translate(v=[10, 0, 0])
+    color(c="pink")
+      clamp();
 }
