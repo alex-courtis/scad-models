@@ -243,11 +243,11 @@ module joint_build(
 
 // print with cheek facing up
 module halving(
-  l,
-  l1,
-  l2,
-  w,
-  t,
+  l = 20,
+  l1 = 25,
+  l2 = 35,
+  w = 20,
+  t = 10,
   a = 0,
   a1 = undef, // overrides a
   a2 = undef, // overrides a
@@ -353,13 +353,13 @@ G-------K                          M----------------------------------------P   
 // print with vertical cheeks
 // set l2 for a tee bridle
 module tenon(
-  l, // of the mortise
-  l1,
+  l = 20, // of the mortise
+  l1 = 25,
   l2 = 0,
-  w,
+  w = 20,
   w1 = 0,
   w2 = 0,
-  t,
+  t = 10,
   a = 0,
   l_tenon = undef, // length of the tenon, < l for blind, > l for exposed, ignored when l2 > 0
   ratio = 1 / 3, // of the tenon, centred
@@ -489,11 +489,11 @@ module tenon(
 // print with vertical slot
 // remove l1 or l2 for a corner bridle
 module mortise(
-  l, // of the tenon
-  l1,
-  l2,
-  w,
-  t,
+  l = 20, // of the tenon
+  l1 = 25,
+  l2 = 35,
+  w = 20,
+  t = 10,
   a = 0,
   l_tenon = undef, // length of the tenon, set to less than w for blind
   ratio = 1 / 3, // of the slot, centred
@@ -611,12 +611,12 @@ blind: ends at JK otherwise CD
 g_shoulder AB, half JK when blind 
 */
 module dove_tail(
-  l, // of the socket
-  l1,
-  w,
+  l = 20, // of the socket
+  l1 = 25,
+  w = 20,
   w1 = 0,
   w2 = 0,
-  t,
+  t = 10,
   a = 0, // SBA
   a_tail = a_tail, // BIC
   l_tail = undef, // length of the tail, < l for blind, ignored when > l
@@ -746,11 +746,11 @@ A-------------R---------S-------------T---------U-------------F     -
 */
 
 module dove_socket(
-  l,
-  l1,
-  l2,
-  w,
-  t,
+  l = 20,
+  l1 = 25,
+  l2 = 35,
+  w = 20,
+  t = 10,
   a = 0,
   a_tail = a_tail,
   l_tail = undef, // length of the tail, < w for blind, ignored when > w
