@@ -24,7 +24,7 @@ d_hole = 3;
 spacing_hole = 10;
 
 // uses b.x
-b_magnet = [0, 10.2, 2];
+b_magnet = [0, 10.2, 1.8];
 
 // from corner
 inset_magnet = [0, -4, 1.2];
