@@ -6,8 +6,6 @@ rev="$(git rev-parse --short @)"
 
 rm -f "${dir}/${prefix}"*stl
 
-params_off="$(grep '^show_' "${prefix}.scad" | sed -E 's/true/false/g')"
-
 openscad \
 	"${prefix}.scad" \
 	--enable vector-swizzle \
