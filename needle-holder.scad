@@ -9,7 +9,11 @@ dove_w = 5;
 dove_l = 2;
 
 // of y, to needle top
+// dove_pos = 0.4;
 dove_pos = 0.6;
+
+dove_g_shoulder = 0.045; // [0:0.001:2]
+dove_g_pin = 0.003; // [0:0.001:2]
 
 a_needle = 45;
 
@@ -24,7 +28,8 @@ d_hole = 3;
 spacing_hole = 10;
 
 // uses b.x
-b_magnet = [0, 10.2, 1.8];
+b_magnet = [0, 10.0, 2.0];
+chamfer_magnet = 0.5;
 
 // from corner
 inset_magnet = [0, -4, 1.2];
@@ -50,14 +55,34 @@ module body() {
   module tail() {
     translate(v=[-l / 2, (y1 - y0) / 2, 0])
       rotate(a=[0, 180, 0])
-        dove_tail(l=l, l_tail=dove_l, w=dove_w, w1=y0, w2=y1, t=b.z, l1=b.x / 2, ratio=0);
+        dove_tail(
+          l=l,
+          l_tail=dove_l,
+          w=dove_w,
+          w1=y0,
+          w2=y1,
+          t=b.z,
+          l1=b.x / 2,
+          ratio=0,
+          g_shoulder=dove_g_shoulder,
+        );
   }
 
   module socket() {
     translate(v=[-l / 2, (y1 - y0) / 2, 0]) {
       translate(v=[b.x, 0, 0])
         rotate(a=[0, 0, 90])
-          dove_socket(l=dove_w, w=l, l_tail=dove_l, t=b.z, l1=y1, l2=y0, ratio=0);
+          dove_socket(
+            l=dove_w,
+            w=l,
+            l_tail=dove_l,
+            t=b.z,
+            l1=y1,
+            l2=y0,
+            ratio=0,
+            g_shoulder=dove_g_shoulder,
+            g_pin=dove_g_pin,
+          );
     }
   }
 
@@ -84,16 +109,20 @@ module mask_holes() {
 
 module mask_magnets() {
   translate(v=[b.x / 2, (b.y - b_magnet.y) / 2, ( -b.z + b_magnet.z) / 2])
-    translate(v=inset_magnet)
+    translate(v=inset_magnet) {
+      cuboid(
+        size=b_magnet + [b.x, 0, 0],
+        chamfer=chamfer_magnet,
+        edges=[
+          BOTTOM + FRONT,
+          BOTTOM + BACK,
+        ],
+      );
       translate(v=[0, 0, -inset_magnet.z / 2])
         cuboid(
-          size=b_magnet + [b.x, 0, inset_magnet.z],
-          chamfer=inset_magnet.z,
-          edges=[
-            BOTTOM + FRONT,
-            BOTTOM + BACK,
-          ],
+          size=[b.x, b_magnet.y - chamfer_magnet * 2, b_magnet.z + inset_magnet.z],
         );
+    }
 }
 
 render() {
