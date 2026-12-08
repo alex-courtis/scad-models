@@ -29,7 +29,7 @@ spacing_hole = 10;
 
 // uses b.x
 b_magnet = [0, 10.0, 2.0];
-chamfer_magnet = 0.5;
+chamfer_magnet = 0.25;
 
 // from corner
 inset_magnet = [0, -4, 1.2];
