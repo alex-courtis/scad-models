@@ -2,7 +2,7 @@ include <BOSL2/std.scad>
 include <lib/geom.scad>
 include <lib/joints.scad>
 
-show = "all"; // ["all", "body", "lettering", "outline"]
+show = "all"; // ["all", "body", "lettering", "outline", "needles"]
 
 b = [60, 50, 30];
 
@@ -20,9 +20,6 @@ a_needle = 45;
 // from corner
 inset_needle = [0, -5, 6];
 
-d_needle = 1;
-l_needle = 54;
-
 d_hole = 3;
 
 spacing_hole = 10;
@@ -34,7 +31,13 @@ chamfer_magnet = 0.25;
 // from corner
 inset_magnet = [0, -4, 1.2];
 
-text_content = "002";
+//
+// John James size 002
+//
+d_needle = 1.02;
+l_needle = 54;
+
+text_needle_size = "002";
 
 font = "Inter:style=Bold";
 font_size = 16;
@@ -44,7 +47,7 @@ z_text = 0.84;
 
 $fn = 200;
 
-module needle(d) {
+module needle_array(d) {
   for (dx = [spacing_hole / 2:spacing_hole:b.x - spacing_hole / 2])
     translate(v=[dx, b.y / 2, -b.z / 2] + inset_needle)
       rotate(a=[90 - a_needle, 0, 0])
@@ -121,7 +124,7 @@ module body() {
 
 module mask_holes() {
   color(c="yellow")
-    needle(d=d_hole);
+    needle_array(d=d_hole);
 }
 
 module mask_magnets() {
@@ -151,7 +154,7 @@ module text_extrude(shell) {
           font=font,
           size=font_size,
           spacing=font_spacing,
-          text=text_content,
+          text=text_needle_size,
           valign="top",
           halign="center",
         );
@@ -170,6 +173,11 @@ module outline() {
     text_extrude(shell=true);
 }
 
+module needles() {
+  color(c="green")
+    needle_array(d=d_needle);
+}
+
 render() {
   if (show == "body" || show == "all")
     body();
@@ -177,4 +185,6 @@ render() {
     outline();
   if (show == "lettering" || show == "all")
     lettering();
+  if (show == "needles" || show == "all")
+    needles();
 }
