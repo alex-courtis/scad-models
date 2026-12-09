@@ -178,6 +178,28 @@ module point_marker(P, r, h, t, a_rot, v_rot) {
   }
 }
 
+// Render text with the bounding box centred at O
+module centred_text(font, size, t, spacing, text) {
+  tm = textmetrics(
+    font=font,
+    size=size,
+    spacing=spacing,
+    text=text,
+    valign="center",
+    halign="center",
+  );
+
+  translate(v=[-tm.size.x / 2 - tm.position.x, -tm.size.y / 2 - tm.position.y, 0])
+    text(
+      font=font,
+      size=size,
+      spacing=spacing,
+      text=text,
+      valign="center",
+      halign="center",
+    );
+}
+
 if (test_geom) {
   echo("TEST circle_centre");
 
