@@ -4,6 +4,8 @@ include <lib/joints.scad>
 
 show = "all"; // ["all", "body", "lettering", "outline", "needles"]
 
+debug_holes = false;
+
 b = [60, 50, 30];
 
 dove_w = 5;
@@ -48,7 +50,7 @@ z_text = 0.84;
 $fn = 200;
 
 module needle_array(d) {
-  for (dx = [spacing_hole / 2:spacing_hole:b.x - spacing_hole / 2])
+  for (dx = [debug_holes ? 0 : spacing_hole / 2:spacing_hole:b.x - spacing_hole / 2])
     translate(v=[dx, b.y / 2, -b.z / 2] + inset_needle)
       rotate(a=[90 - a_needle, 0, 0])
         translate(v=[0, 0, l_needle / 2])
