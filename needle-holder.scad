@@ -6,7 +6,7 @@ show = "all"; // ["all", "body", "lettering", "outline", "needles"]
 
 debug_holes = false;
 
-b = [60, 50, 30];
+b = [40, 50, 30];
 
 dove_w = 5;
 dove_l = 2;
@@ -34,18 +34,18 @@ chamfer_magnet = 0.25;
 inset_magnet = [0, -4, 1.2];
 
 //
-// John James size 002
+// John James size 2/0
 //
-d_needle = 1.02;
-l_needle = 54;
+d_needle = 1.42;
+l_needle = 59;
 
-text_needle_size = "002";
+text_needle_size = "2/0";
 
 font = "Inter:style=Bold";
-font_size = 16;
+font_size = 14;
 font_spacing = 1.20;
 t_outline = -0.8;
-z_text = 0.84;
+t_text = 0.84;
 
 $fn = 200;
 
@@ -149,25 +149,21 @@ module mask_magnets() {
 }
 
 module text_extrude(shell) {
-  translate(v=[b.x / 2, b.y / 2 + t_outline * 4, b.z / 2 - z_text])
-    linear_extrude(h=z_text, center=false)
+  translate(v=[b.x / 2, b.y / 4, b.z / 2 - t_text / 2])
+    linear_extrude(h=t_text, center=true)
       shell2d(thickness=shell ? -t_outline : -100)
-        text(
+        centred_text(
           font=font,
           size=font_size,
           spacing=font_spacing,
+          t=t_text,
           text=text_needle_size,
-          valign="top",
-          halign="center",
         );
 }
 
 module lettering() {
   color(c="lightblue")
-    difference() {
-      text_extrude(shell=false);
-      text_extrude(shell=true);
-    }
+    text_extrude(shell=false);
 }
 
 module outline() {
