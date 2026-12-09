@@ -6,25 +6,28 @@ show = "all"; // ["all", "body", "lettering", "outline", "needles"]
 
 debug_holes = false;
 
-b = [40, 50, 30];
+b = [42, 50, 30];
+// b = [22, 50, 30];
+
+n_holes = 4;
+// n_holes = 1;
 
 dove_w = 5;
 dove_l = 2;
+dove_a_tail = 7.5;
 
 // of y, towards needle top
 dove_pos = 0.45;
 
-dove_g_shoulder = 0.045; // [0:0.001:2]
-dove_g_pin = 0.003; // [0:0.001:2]
+dove_g_shoulder = 0.080; // [0:0.001:2]
+dove_g_pin = 0.006; // [0:0.001:2]
 
-a_needle = 45;
+a_needle = 42;
 
 // from corner
 inset_needle = [0, -5, 6];
 
 d_hole = 3;
-
-spacing_hole = 10;
 
 // uses b.x
 b_magnet = [0, 10.0, 2.0];
@@ -48,6 +51,8 @@ t_outline = -0.8;
 t_text = 0.84;
 
 $fn = 200;
+
+spacing_hole = b.x / n_holes;
 
 module needle_array(d) {
   for (dx = [debug_holes ? 0 : spacing_hole / 2:spacing_hole:b.x - spacing_hole / 2])
@@ -76,6 +81,7 @@ module body() {
           w2=y1,
           t=b.z,
           l1=b.x / 2,
+		  a_tail=dove_a_tail,
           ratio=0,
           g_shoulder=dove_g_shoulder,
         );
@@ -92,6 +98,7 @@ module body() {
             t=b.z,
             l1=y1,
             l2=y0,
+            a_tail=dove_a_tail,
             ratio=0,
             g_shoulder=dove_g_shoulder,
             g_pin=dove_g_pin,
