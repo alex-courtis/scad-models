@@ -18,9 +18,9 @@ dove_l = 2;
 // of y, towards needle top
 dove_pos = 0.45;
 
-dove_g_shoulder = 0.100; // [0:0.001:2]
-dove_g_pin = 0.020; // [0:0.001:2]
-dove_r_edge = 0.30; // [0:0.001:2]
+dove_g_shoulder = 0.200; // [0:0.001:2]
+dove_g_pin = 0.040; // [0:0.001:2]
+dove_r_edge = 0.375; // [0:0.001:2]
 
 a_needle = 42;
 
@@ -82,7 +82,7 @@ module body() {
           t=b.z,
           l1=b.x / 2,
           ratio=0,
-          g_shoulder=dove_g_shoulder,
+          g_shoulder=0, // 2 * on socket
           r_edge=dove_r_edge,
         );
   }
@@ -99,7 +99,7 @@ module body() {
             l1=y1,
             l2=y0,
             ratio=0,
-            g_shoulder=dove_g_shoulder,
+            g_shoulder=dove_g_shoulder * 2,
             g_pin=dove_g_pin,
             r_edge=dove_r_edge,
           );
