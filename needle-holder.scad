@@ -6,21 +6,20 @@ show = "all"; // ["all", "body", "lettering", "outline", "needles"]
 
 debug_holes = false;
 
-b = [42, 50, 30];
-// b = [22, 50, 30];
+// b = [42, 50, 30];
+b = [22, 50, 30];
 
-n_holes = 4;
-// n_holes = 1;
+// n_holes = 4;
+n_holes = 1;
 
 dove_w = 5;
 dove_l = 2;
-dove_a_tail = 7.5;
 
 // of y, towards needle top
 dove_pos = 0.45;
 
-dove_g_shoulder = 0.080; // [0:0.001:2]
-dove_g_pin = 0.006; // [0:0.001:2]
+dove_g_shoulder = 0.045; // [0:0.001:2]
+dove_g_pin = 0.003; // [0:0.001:2]
 
 a_needle = 42;
 
@@ -42,7 +41,7 @@ inset_magnet = [0, -4, 1.2];
 d_needle = 1.42;
 l_needle = 59;
 
-text_needle_size = "2/0";
+text_needle_size = "";
 
 font = "Inter:style=Bold";
 font_size = 14;
@@ -81,7 +80,6 @@ module body() {
           w2=y1,
           t=b.z,
           l1=b.x / 2,
-		  a_tail=dove_a_tail,
           ratio=0,
           g_shoulder=dove_g_shoulder,
         );
@@ -98,7 +96,6 @@ module body() {
             t=b.z,
             l1=y1,
             l2=y0,
-            a_tail=dove_a_tail,
             ratio=0,
             g_shoulder=dove_g_shoulder,
             g_pin=dove_g_pin,
