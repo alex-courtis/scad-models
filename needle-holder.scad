@@ -18,8 +18,9 @@ dove_l = 2;
 // of y, towards needle top
 dove_pos = 0.45;
 
-dove_g_shoulder = 0.045; // [0:0.001:2]
-dove_g_pin = 0.003; // [0:0.001:2]
+dove_g_shoulder = 0.100; // [0:0.001:2]
+dove_g_pin = 0.020; // [0:0.001:2]
+dove_r_edge = 0.30; // [0:0.001:2]
 
 a_needle = 42;
 
@@ -82,6 +83,7 @@ module body() {
           l1=b.x / 2,
           ratio=0,
           g_shoulder=dove_g_shoulder,
+          r_edge=dove_r_edge,
         );
   }
 
@@ -99,6 +101,7 @@ module body() {
             ratio=0,
             g_shoulder=dove_g_shoulder,
             g_pin=dove_g_pin,
+            r_edge=dove_r_edge,
           );
     }
   }
