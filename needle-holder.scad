@@ -6,11 +6,22 @@ show = "all"; // ["all", "body", "lettering", "outline", "needles"]
 
 debug_holes = false;
 
-// b = [42, 50, 30];
-b = [22, 50, 30];
+//
+// John James size 2/0
+//
 
-// n_holes = 4;
-n_holes = 1;
+b = [42, 50, 30];
+
+// uses b.x
+b_magnet = [0, 10.0, 2.0];
+chamfer_magnet = 0.20;
+
+n_holes = 4;
+
+d_needle = 1.42;
+l_needle = 59;
+
+text_needle_size = "2/0";
 
 dove_w = 5;
 dove_l = 2;
@@ -18,8 +29,8 @@ dove_l = 2;
 // of y, towards needle top
 dove_pos = 0.45;
 
-dove_g_shoulder = 0.200; // [0:0.001:2]
-dove_g_pin = 0.040; // [0:0.001:2]
+dove_g_shoulder = 0.175; // [0:0.001:2]
+dove_g_pin = 0.050; // [0:0.001:2]
 dove_r_edge = 0.375; // [0:0.001:2]
 
 a_needle = 42;
@@ -29,20 +40,8 @@ inset_needle = [0, -5, 6];
 
 d_hole = 3;
 
-// uses b.x
-b_magnet = [0, 10.0, 2.0];
-chamfer_magnet = 0.25;
-
 // from corner
 inset_magnet = [0, -4, 1.2];
-
-//
-// John James size 2/0
-//
-d_needle = 1.42;
-l_needle = 59;
-
-text_needle_size = "";
 
 font = "Inter:style=Bold";
 font_size = 14;
