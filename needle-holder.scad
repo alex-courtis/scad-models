@@ -7,7 +7,7 @@ show = "all"; // ["all", "body", "lettering", "outline", "needles"]
 debug_holes = false;
 
 //
-// John James size 002
+// John James size 004
 //
 
 b = [62, 50, 30];
@@ -18,10 +18,10 @@ chamfer_magnet = 0.20;
 
 n_holes = 6;
 
-d_needle = 1.02;
-l_needle = 54;
+d_needle = 0.86;
+l_needle = 48;
 
-text_needle_size = "002";
+text_needle_size = "004";
 
 dove_w = 5;
 dove_l = 2;
