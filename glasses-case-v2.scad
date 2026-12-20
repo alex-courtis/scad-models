@@ -3,9 +3,6 @@ include <lib/geom.scad>
 include <lib/colours.scad>
 include <lib/joints.scad>
 
-// TODO
-// surround side magnets
-
 /* [Show Shell] */
 show_back = true;
 show_front = false;
@@ -524,9 +521,9 @@ module mask_magnets_side(ext) {
   if (magnet_side_disc) {
     for (
       dx = dx_magnet_side,
-      dy = [-ext.y / 2 + t_magnet_side / 2, ext.y / 2 - t_magnet_side / 2],
+      dy = [-ext.y / 2 + t_side / 2, ext.y / 2 - t_side / 2],
     )
-      translate(v=[dx, dy, 0])
+      #translate(v=[dx, dy, 0])
         rotate(a=90, v=[1, 0, 0])
           cylinder(d=d_magnet_side, h=t_magnet_side, center=true);
   }
