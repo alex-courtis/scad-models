@@ -3,6 +3,9 @@ include <lib/geom.scad>
 include <lib/colours.scad>
 include <lib/joints.scad>
 
+// TODO
+// surround side magnets
+
 /* [Show Shell] */
 show_back = true;
 show_front = false;
@@ -141,10 +144,10 @@ d_hinge_pin_shroud = d_hinge + dr_hinge_pin_shroud * 2;
 
 d_hinge_pin_jig_hole = 2.4; // [0:0.05:5]
 
-l_hinge = 17; // [0:0.05:100]
+l_hinge = 25; // [0:0.05:100]
 dl_hinge_pin_shell = 1.25; // [0:0.05:5]
 dl_hinge_pin_jig = 0.325; // [0:0.05:1]
-dl_hinge_pin_shroud = 1.2; // [0:0.05:5]
+dl_hinge_pin_shroud = 3.0; // [0:0.05:5]
 l_hinge_pin_shell = l_hinge + dl_hinge_pin_shell + d_hinge / 2;
 l_hinge_pin_jig = l_hinge + dl_hinge_pin_jig + d_hinge / 2;
 l_hinge_pin_shroud = l_hinge_pin_shell + dl_hinge_pin_shroud;
@@ -158,8 +161,8 @@ clearance_hinge = 1.5; // [-1.6:0.05:5]
 // maximum angle lid can open
 a_open = 110; // [0:1:180]
 
-a_hinge_main = 2; // [0:1:50]
-a_hinge_lid = 5; // [0:1:50]
+a_hinge_main = 0; // [0:1:50]
+a_hinge_lid = 10; // [0:1:50]
 
 gap_hinge_jig = 0.1; // [0:0.01:1]
 
@@ -714,7 +717,7 @@ module mask_chamfer_ext_hinge(ext, l) {
     rotate(a=90, v=[0, 1, 0]) {
       chamfer_edge_mask(l=l, chamfer=chamfer_ext_hinge, orient=BOTTOM, excess=0);
 
-      rounding_edge_mask(l=l, r=chamfer_ext_hinge * 1.5, orient=BOTTOM, excess=0);
+      rounding_edge_mask(l=l, r=chamfer_ext_hinge * 1.5, orient=BOTTOM, excess=2);
     }
   }
 }
@@ -758,8 +761,10 @@ module shell_end(ext, int, chamfer, da_stitches_start = 0, da_stitches_end = 0) 
 module shell_long(ext, int, hinge, chamfer, stitches) {
 
   module mask_stitches() {
+    chamfer_stitches = ceil((l_hinge_pin_shell / 2 - pivot_hinge.x - hinge_inset_stitches) / stitch_spacing);
+
     dyz = -stitch_inset / 2 - shell_stitch_inset / 2;
-    x0 = ext.x / 2 - stitch_inset - stitch_spacing - (hinge ? hinge_inset_stitches : 0);
+    x0 = ext.x / 2 - stitch_inset - stitch_spacing * chamfer_stitches - (hinge ? hinge_inset_stitches : 0);
     x1 = -ext.x / 2;
     x_chamfer = ext.x / 2 - x0 - stitch_spacing + stitch_shell.x / 2;
 
@@ -770,7 +775,7 @@ module shell_long(ext, int, hinge, chamfer, stitches) {
             translate(v=[0, i * dyz, -dyz])
               mask_stitches_long(stitch=stitch_shell, ax=i * -45, az=0, x0=x0, x1=x1, spacing=stitch_spacing);
 
-        if (hinge)
+        if (hinge && ext == ext_main)
           mirror(v=[0, i == 1 ? 1 : 0, 0])
             mask_chamfer_ext_hinge(ext=ext, l=x_chamfer);
       }
@@ -875,9 +880,11 @@ module shell_lid_back(cp) {
     }
 
     for (i = [-1, 1])
-      translate(v=[-ext_lid.x / 2, i * ext_lid.y / 2, -ext_lid.z / 2])
-        mirror(v=[0, i == 1 ? 1 : 0, 0])
-          mask_chamfer_ext_hinge(ext=ext_lid, l=ext_lid.z);
+      for (rot = [0, a_hinge_lid])
+        translate(v=[-ext_lid.x / 2, i * ext_lid.y / 2, -ext_lid.z / 2])
+          mirror(v=[0, i == 1 ? 1 : 0, 0])
+            rot(a=[0, rot, 0], cp=[ext_lid.x / 2, 0, 0])
+              mask_chamfer_ext_hinge(ext=ext_lid, l=ext_lid.z);
 
     mask_stitches_wide(stitch=stitch_shell, ext=ext_lid, ay=0, az=90, dx=ext_lid.x / 2 - stitch_inset_back - hinge_inset_stitches, dz=( -ext_lid.z + t_wall - t_foldover) / 2, hinge=true, less_stitches=1);
   }
