@@ -46,7 +46,7 @@ debug_dz_slice = 0; // [-50:0.1:0]
 
 int_main_target = [120, 50, 35];
 
-t_side = 4.0; // [0:0.05:10]
+t_side = 4.6; // [0:0.05:10]
 t_wall = 3.6; // [0:0.05:10]
 
 chamfer_ext = 0.2; // [0:0.05:5]
@@ -106,11 +106,12 @@ l_pin = 32; // [0:0.1:50]
 d_magnet_front = 6.25; // [0:0.05:10]
 t_magnet_front = 3.30; // [0:0.05:10]
 
-n_magnets_back = 3; // [0:1:5]
+n_magnets_back = 5; // [0:1:5]
 
 da_magnet_back = -10; // [-20:1:20]
 dx_magnet_back = 0.5; // [-20:0.05:20]
-dz_magnet_back = -0.5; // [-20:0.05:20]
+dz_magnet_back = 0; // [-20:0.05:20]
+rat_shroud_back = 0.95; // [0.05:0.05:1]
 
 magnet_back_disc = true;
 d_magnet_back_disc = 6.3; // [0:0.05:10]
@@ -488,7 +489,7 @@ module magnet_shroud_back(ext, int, dz) {
           rotate(a=a_open / 2 + da_magnet_back, v=[0, 1, 0]) {
             cube(
               size=[
-                (magnet_back_bar ? b_magnet_back_bar.x : t_magnet_back_disc) * 0.75,
+                (magnet_back_bar ? b_magnet_back_bar.x : t_magnet_back_disc) * rat_shroud_back,
                 int.y - chamfer_int * 2,
                 (magnet_back_bar ? b_magnet_back_bar.z * 0.999 : d_magnet_back_disc),
               ], center=true
