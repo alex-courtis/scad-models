@@ -3,9 +3,6 @@ include <lib/geom.scad>
 include <lib/colours.scad>
 include <lib/joints.scad>
 
-// TODO
-// missing magnet chamfer on front
-
 /* [Show Shell] */
 show_back = true;
 show_front = false;
@@ -761,7 +758,10 @@ module shell_end(ext, int, chamfer, da_stitches_start = 0, da_stitches_end = 0) 
 module shell_long(ext, int, hinge, chamfer, stitches) {
 
   module mask_stitches() {
-    chamfer_stitches = ceil((l_hinge_pin_shell / 2 - pivot_hinge.x - hinge_inset_stitches) / stitch_spacing);
+    chamfer_stitches =
+      hinge ?
+        ceil((l_hinge_pin_shell / 2 - pivot_hinge.x - hinge_inset_stitches) / stitch_spacing)
+      : 1;
 
     dyz = -stitch_inset / 2 - shell_stitch_inset / 2;
     x0 = ext.x / 2 - stitch_inset - stitch_spacing * chamfer_stitches - (hinge ? hinge_inset_stitches : 0);
