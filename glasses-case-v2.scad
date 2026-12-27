@@ -104,7 +104,7 @@ l_pin = 32; // [0:0.1:50]
 
 /* [Magnets] */
 d_magnet_front = 6.25; // [0:0.05:10]
-t_magnet_front = 3.30; // [0:0.05:10]
+t_magnet_front = 3.10; // [0:0.05:10]
 
 n_magnets_back = 5; // [0:1:5]
 
