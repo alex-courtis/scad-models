@@ -5,7 +5,6 @@ include <lib/joints.scad>
 
 // TODO
 // missing magnet chamfer on front
-// missing socket on front/back template
 
 /* [Show Shell] */
 show_back = true;
