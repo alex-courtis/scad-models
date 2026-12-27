@@ -3,6 +3,10 @@ include <lib/geom.scad>
 include <lib/colours.scad>
 include <lib/joints.scad>
 
+// TODO
+// missing magnet chamfer on front
+// missing socket on front/back template
+
 /* [Show Shell] */
 show_back = true;
 show_front = false;
@@ -936,7 +940,7 @@ module leather_lid_wall(cp) {
       translate(v=tr_back) {
         difference() {
           leather_wall_end(ext=ext, cp=cp, ax_long=0, az_long=az_long, line=false, less_stitches=2);
-          mask_stitches_wide(stitch=stitch_leather, ext=ext, ay=0, az=a_stitch - 90, dx=ext.x / 2 - stitch_inset_back - hinge_inset_stitches, dz=-ext.z / 2 - t / 2, hinge=true, less_stitches=0);
+          mask_stitches_wide(stitch=stitch_leather, ext=ext, ay=0, az=90 - a_stitch, dx=ext.x / 2 - stitch_inset_back - hinge_inset_stitches, dz=-ext.z / 2 - t / 2, hinge=true, less_stitches=0);
 
           // covers hinge chamfer
           cutout = [hinge_inset_dx + t_leather, t_side + t_leather_overhang_wall + chamfer_int, t];
@@ -969,9 +973,9 @@ module leather_lid_wall(cp) {
       mirror(v=[0, 0, 1]) {
         difference() {
           leather_wall_end(ext=ext, cp=cp, ax_long=180, az_long=az_long, line=true, less_stitches=1);
-          mask_stitches_wide(stitch=stitch_leather, ext=ext, ay=180, az=90 - a_stitch, dx=ext.x / 2 - stitch_inset_front, dz=( -ext.z - t) / 2, hinge=true, less_stitches=0);
+          mask_stitches_wide(stitch=stitch_leather, ext=ext, ay=180, az=a_stitch - 90, dx=ext.x / 2 - stitch_inset_front, dz=( -ext.z - t) / 2, hinge=true, less_stitches=0);
         }
-        leather_wall_long(ext=ext, int=int, cp=cp, az_wide=a_stitch - 90, az_long=az_long, line=false, stitches=true);
+        leather_wall_long(ext=ext, int=int, cp=cp, az_wide=90 - a_stitch, az_long=az_long, line=false, stitches=true);
 
         // approximate extra, a bit long, needs manually marked holes
         leather_wall_foldover(cp=cp, ext=ext, int=int, hinge=false, t_foldover=0, a_hinge=a_hinge_lid, ay_wide=0, az_wide=90 - a_stitch, int_extra=int.z * PI / 2 - hinge_inset_stitches);
